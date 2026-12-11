@@ -3,6 +3,7 @@ import HeroMatch from "@/components/HeroMatch";
 import CommunitySidebar from "@/components/CommunitySidebar";
 import NavigationCards from "@/components/NavigationCards";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useSiteContent } from "@/hooks/useSiteContent";
 
 // Sponsor logos
 import logo from "@/assets/logo.png";
@@ -13,7 +14,8 @@ import sponsorG2a from "@/assets/sponsor-g2a.png";
 import sponsorAfterlife from "@/assets/sponsor-afterlife.png";
 
 const Index = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const { get } = useSiteContent();
   
   return (
     <div className="min-h-screen bg-background">
@@ -41,14 +43,14 @@ const Index = () => {
         <section className="py-16">
           <div className="container mx-auto px-6 md:px-8">
             <h2 className="font-monument text-3xl md:text-4xl lg:text-5xl text-foreground uppercase tracking-wide text-center mb-12">
-              PATROCINADORES
+              {get("sponsors", "title", language === "es" ? "PATROCINADORES" : "SPONSORS")}
             </h2>
             <div className="flex items-center justify-between w-full">
-              <img src={sponsorHeineken} alt="Heineken" className="h-16 md:h-20 lg:h-24 w-auto object-contain" />
-              <img src={sponsorAfterlife} alt="Afterlife" className="h-16 md:h-20 lg:h-24 w-auto object-contain" />
-              <img src={sponsorG2a} alt="G2A" className="h-16 md:h-20 lg:h-24 w-auto object-contain" />
-              <img src={sponsorUniversity} alt="University Esports México" className="h-16 md:h-20 lg:h-24 w-auto object-contain" />
-              <img src={sponsorXbox} alt="Xbox" className="h-16 md:h-20 lg:h-24 w-auto object-contain" />
+              <img src={get("sponsors", "heineken", sponsorHeineken)} alt="Heineken" className="h-16 md:h-20 lg:h-24 w-auto object-contain" />
+              <img src={get("sponsors", "afterlife", sponsorAfterlife)} alt="Afterlife" className="h-16 md:h-20 lg:h-24 w-auto object-contain" />
+              <img src={get("sponsors", "g2a", sponsorG2a)} alt="G2A" className="h-16 md:h-20 lg:h-24 w-auto object-contain" />
+              <img src={get("sponsors", "university", sponsorUniversity)} alt="University Esports México" className="h-16 md:h-20 lg:h-24 w-auto object-contain" />
+              <img src={get("sponsors", "xbox", sponsorXbox)} alt="Xbox" className="h-16 md:h-20 lg:h-24 w-auto object-contain" />
             </div>
           </div>
         </section>

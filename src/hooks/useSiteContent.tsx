@@ -1,17 +1,21 @@
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useLanguage } from "@/contexts/LanguageContext";
 
-type ContentMap = Record<string, any>;
+type ContentMap = Record<string, Record<string, string>>;
 
 export const useSiteContent = () => {
+  const { language } = useLanguage();
   const [content, setContent] = useState<ContentMap>({});
   const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const load = async () => {
-      const { data } = await supabase.from("site_content" as any).select("key, value");
+      const { data, error } = await supabase.from("site_content").select("key, value");
       const map: ContentMap = {};
-      (data || []).forEach((row: any) => (map[row.key] = row.value));
+      (data || []).forEach((row) => (map[row.key] = row.value as Record<string, string>));
+      setError(error?.message ?? null);
       setContent(map);
       setLoaded(true);
     };
@@ -38,18 +42,19 @@ export const useSiteContent = () => {
 
   const get = useCallback(
     (key: string, field: string, fallback: string) => {
-      const v = content[key]?.[field];
+      const v = content[key]?.[`${field}_${language}`] ?? content[key]?.[field];
       return typeof v === "string" && v.length > 0 ? v : fallback;
     },
-    [content]
+    [content, language]
   );
 
   const setValue = useCallback(async (key: string, value: Record<string, string>) => {
     const { error } = await supabase
-      .from("site_content" as any)
-      .upsert({ key, value, updated_at: new Date().toISOString() } as any, { onConflict: "key" });
+      .from("site_content")
+      .upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: "key" });
+    if (!error) setContent((prev) => ({ ...prev, [key]: value }));
     return { error: error as Error | null };
   }, []);
 
-  return { content, loaded, get, setValue };
+  return { content, loaded, get, setValue, error };
 };

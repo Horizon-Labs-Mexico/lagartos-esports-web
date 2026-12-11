@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { useSiteContent } from "@/hooks/useSiteContent";
+import { safeContentLink } from "@/lib/site-content";
 import sponsorBanner from "@/assets/sponsor-banner.png";
 import heroCardMerch from "@/assets/hero-card-merch.jpg";
 import heroCardTeam from "@/assets/hero-card-team.png";
@@ -47,13 +49,14 @@ const HeroCard = ({ headline, subtitle, ctaText, ctaLink, backgroundImage }: Her
 };
 
 const NavigationCards = () => {
+  const { get } = useSiteContent();
   const cards: HeroCardProps[] = [
     {
-      headline: "Official Merch 2026",
-      subtitle: "Represent your team with exclusive gear designed for champions.",
-      ctaText: "Shop Now",
-      ctaLink: "/shop",
-      backgroundImage: heroCardMerch
+      headline: get("jersey", "title", "Official Merch 2026"),
+      subtitle: get("jersey", "subtitle", "Represent your team with exclusive gear designed for champions."),
+      ctaText: get("jersey", "button", "Shop Now"),
+      ctaLink: safeContentLink(get("jersey", "link", "/shop"), "/shop"),
+      backgroundImage: get("jersey", "image", heroCardMerch)
     },
     {
       headline: "Join the Elite",

@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { Menu, Search, ShoppingCart, Languages, ChevronDown, LogOut, User } from "lucide-react";
-import { useState } from "react";
+import { Menu, Search, ShoppingCart, Languages, ChevronDown, LogOut, User, Settings } from "lucide-react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -18,6 +19,14 @@ const Navbar = () => {
   const { language, setLanguage, t } = useLanguage();
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const [isAdmin, setIsAdmin] = useState(false);
+  const adminLabel = language === "es" ? "Administración" : "Administration";
+  useEffect(() => {
+    let active = true;
+    setIsAdmin(false);
+    if (user) supabase.rpc("has_role", { _user_id: user.id, _role: "admin" }).then(({ data }) => { if (active) setIsAdmin(data === true); });
+    return () => { active = false; };
+  }, [user?.id]);
 
   const navLinks = [
     { label: t("nav.teams"), href: "/teams" },
@@ -121,6 +130,7 @@ const Navbar = () => {
                       {t("nav.profile")}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
+                    {isAdmin && <DropdownMenuItem onClick={() => navigate("/admin")} className="cursor-pointer"><Settings className="h-4 w-4 mr-2" />{adminLabel}</DropdownMenuItem>}
                     <DropdownMenuItem onClick={handleLogout} className="text-destructive cursor-pointer">
                       <LogOut className="h-4 w-4 mr-2" />
                       {t("nav.logout")}
@@ -185,6 +195,7 @@ const Navbar = () => {
                 {user ? (
                   <>
                     <div className="text-sm text-muted-foreground px-2">{user.email}</div>
+                    {isAdmin && <Button variant="ghost" className="w-full justify-start" onClick={() => { setIsMenuOpen(false); navigate("/admin"); }}><Settings className="h-4 w-4 mr-2" />{adminLabel}</Button>}
                     <Button variant="ghost" className="w-full justify-start" onClick={() => { setIsMenuOpen(false); navigate("/profile"); }}>
                       <User className="h-4 w-4 mr-2" />
                       {t("nav.profile")}

@@ -2,39 +2,29 @@ import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useSiteContent } from "@/hooks/useSiteContent";
+import { countdown, safeContentLink } from "@/lib/site-content";
 import heroImage from "@/assets/enc-hero-bg.png";
 import phygitalLogo from "@/assets/ENC_LOGO.png.asset.json";
 
 const HeroMatch = () => {
   const { t } = useLanguage();
   const { get } = useSiteContent();
-  const targetDate = new Date(get("hero", "date", "2026-11-09T00:00:00"));
+  const targetDate = get("hero", "date", "2026-11-09T00:00:00");
   
   const calculateTimeLeft = () => {
-    const now = new Date();
-    const difference = targetDate.getTime() - now.getTime();
-    
-    if (difference <= 0) {
-      return { days: 0, hours: 0, minutes: 0, seconds: 0 };
-    }
-    
-    return {
-      days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-      hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-      minutes: Math.floor((difference / 1000 / 60) % 60),
-      seconds: Math.floor((difference / 1000) % 60),
-    };
+    return countdown(targetDate);
   };
 
   const [time, setTime] = useState(calculateTimeLeft());
 
   useEffect(() => {
+    setTime(countdown(targetDate));
     const timer = setInterval(() => {
-      setTime(calculateTimeLeft());
+      setTime(countdown(targetDate));
     }, 1000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [targetDate]);
 
   return (
     <div className="relative h-[600px] overflow-hidden">
@@ -89,12 +79,12 @@ const HeroMatch = () => {
           </div>
 
           <div className="flex flex-wrap gap-4">
-            <a href={get("hero", "stream", "https://www.twitch.tv/enc_en")} target="_blank" rel="noopener noreferrer">
+            <a href={safeContentLink(get("hero", "stream", "https://www.twitch.tv/enc_en"))} target="_blank" rel="noopener noreferrer">
               <Button className="bg-primary text-primary-foreground hover:bg-brand-glow font-semibold">
                 {t("hero.watchLive")}
               </Button>
             </a>
-            <a href={get("hero", "info", "https://esportsnationscup.com/en/competitions/2026/eafc")} target="_blank" rel="noopener noreferrer">
+            <a href={safeContentLink(get("hero", "info", "https://esportsnationscup.com/en/competitions/2026/eafc"))} target="_blank" rel="noopener noreferrer">
               <Button variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground">
                 {t("hero.tournamentInfo")}
               </Button>
