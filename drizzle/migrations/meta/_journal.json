@@ -8,6 +8,13 @@
       "when": 1797023628313,
       "tag": "0000_enable_admin_content_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798141036317,
+      "tag": "0001_restrict_profile_reads_to_owner",
+      "breakpoints": true
     }
   ]
 }
