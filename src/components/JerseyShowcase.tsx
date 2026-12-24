@@ -2,11 +2,12 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useSiteContent } from "@/hooks/useSiteContent";
 import { Button } from "@/components/ui/button";
 import jerseyImage from "@/assets/jersey-2026.png";
+import { safeContentLink } from "@/lib/site-content";
 
 const JerseyShowcase = () => {
   const { t } = useLanguage();
   const { get } = useSiteContent();
-  const link = get("jersey", "link", "");
+  const link = safeContentLink(get("jersey", "link", ""));
 
   return (
     <section className="relative w-full overflow-hidden py-8">

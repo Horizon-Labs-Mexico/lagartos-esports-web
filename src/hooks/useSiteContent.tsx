@@ -22,7 +22,7 @@ export const useSiteContent = () => {
     load();
 
     const channel = supabase
-      .channel("site_content_changes")
+      .channel(`site_content_changes_${crypto.randomUUID()}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "site_content" }, (payload: any) => {
         setContent((prev) => {
           if (payload.eventType === "DELETE") {
