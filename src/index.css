@@ -65,3 +65,9 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 }
+
+@layer utilities {
+  .inline-editing [data-edit-section] { cursor: pointer; outline: 1px dashed hsl(var(--primary) / .35); outline-offset: 3px; }
+  .inline-editing [data-edit-section]:hover,
+  .inline-editing [data-edit-section]:focus-visible { outline: 2px solid hsl(var(--primary)); }
+}
